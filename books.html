@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Books - YourBooks</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.1/dist/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" href="nav.css">
+    <style>
+        /*ADDED FOR SMOOTH SCROLLING */
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            background-color: #121212;
+            color: #e0e0e0;
+        }
+        .container {
+            margin-top: 50px;
+        }
+        .book-card {
+            background-color: #1e1e1e;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s;
+            text-align: center;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .book-card:hover {
+            transform: scale(1.05);
+        }
+        .book-title {
+            color: #bb86fc;
+            cursor: pointer;
+        }
+        .book-image {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+        .rating {
+            color: #f4c542;
+        }
+        /* Remove Book Button Styling */
+        .remove-btn {
+            background-color: #cf6679;
+            color: #121212;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            margin: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .remove-btn:hover {
+            background-color: #a00037;
+            color: white;
+            transform: translateY(-2px);
+        }
+        /* Edit Rating Button Styling */
+        .edit-btn:hover  {
+            background-color: #6200ea;
+            color: white;
+        }
+        /* Button container for better spacing */
+        .button-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .book-card .button-container {
+            margin-top: auto;
+        }
+        /*  Book Card Button Styling  */
+        .edit-btn {
+            margin-top: 10px;
+            background-color: #bb86fc;
+            color: #333;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .edit-btn:hover {
+            background-color: #6200ea;
+        }
+        .stars {
+            color: #bb86fc;
+            font-size: 20px;
+            margin: 10px 0;
+        }
+
+        .rating-display {
+            margin: 10px 0;
+        }
+
+        .progress {
+            height: 20px;
+            background-color: #333;
+            margin: 15px 0;
+        }
+
+        .progress-bar {
+            background-color: #bb86fc;
+        }
+        .pages-info {
+            color: #bb86fc;
+            font-size: 0.9em;
+            margin: 10px 0;
+            padding: 5px;
+            background-color: rgba(187, 134, 252, 0.1);
+            border-radius: 5px;
+            display: inline-block;
+        }
+        /* To Re Arrange The Cards When They Are Removed  */
+        /* Define the layout for the grid of cards */
+        .row {
+            display: flex;         
+            flex-wrap: wrap;       
+            gap: 20px;             
+            justify-content: flex-start;  
+        }
+
+        /* Style for each card column */
+        .col-md-4 {
+            transition: all 0.5s ease;    
+            opacity: 1;                   
+            transform: scale(1);          
+        }
+
+        /* Style applied when card is being removed */
+        .col-md-4.removing {
+            opacity: 0;              
+            transform: scale(0.8);   
+        }
+
+        /* Responsive layout for medium screens and up */
+        @media (min-width: 768px) {
+            .col-md-4 {
+                /* Calculate width accounting for gap */
+                flex: 0 0 calc(33.333% - 14px);
+                max-width: calc(33.333% - 14px);
+            }
+        }
+
+        /* Ensure proper spacing in container */
+        .container {
+            padding: 20px;
+        }
+    </style>
+    <script>
+        function addToReadingList(button, bookId, totalPages) {
+            // First confirmation
+            let hasStarted = confirm("Have you started reading this book?");
+            
+            let initialPages = 0;
+            if (hasStarted) {
+                // Ask for pages read if they've started
+                let pagesRead = prompt("How many pages have you read so far?");
+                initialPages = parseInt(pagesRead);
+
+                // Validate pages
+                if (isNaN(initialPages) || initialPages < 0) {
+                    alert("Please enter a valid number of pages!");
+                    return;
+                }
+                if (initialPages > totalPages) {
+                    alert("Pages read cannot exceed total pages of the book!");
+                    return;
+                }
+            }
+
+            // Calculate progress percentage
+            let percentage = (initialPages / totalPages) * 100;
+
+            // Get the book card
+            let bookCard = button.closest('.book-card');
+            
+            // Add or update progress section
+            let progressSection = bookCard.querySelector('.reading-progress');
+            if (!progressSection) {
+                progressSection = document.createElement('div');
+                progressSection.className = 'reading-progress';
+                progressSection.innerHTML = `
+                    <p>Pages Read: <span class="pages-read">${initialPages}</span> / ${totalPages}</p>
+                    <div class="progress">
+                        <div class="progress-bar" role="progressbar" 
+                             style="width: ${percentage}%;" 
+                             aria-valuenow="${percentage}" 
+                             aria-valuemin="0" 
+                             aria-valuemax="100">
+                             ${Math.round(percentage)}%
+                        </div>
+                    </div>
+                `;
+                bookCard.insertBefore(progressSection, button);
+            }
+            progressSection.style.display = 'block';
+
+            // Check if book is completed and prompt for rating
+            if (initialPages === totalPages) {
+                alert("Congratulations! You've completed the book!");
+                editRating(bookId);
+            }
+
+            // Disable the Add to Reading List button
+            button.disabled = true;
+            button.textContent = 'Added to Reading List';
+
+            alert("Book has been added to your reading list!");
+        }
+
+        function editRating(bookId) {
+            let rating = prompt("Enter new rating (1-5 stars):");
+            rating = parseInt(rating);
+
+            if (isNaN(rating) || rating < 1 || rating > 5) {
+                alert("Please enter a valid rating between 1 and 5!");
+                return;
+            }
+
+            let stars = "★".repeat(rating) + "☆".repeat(5 - rating);
+            document.getElementById(`ratingDisplay${bookId}`).innerHTML = `
+                <div class="stars">${stars}</div>
+            `;
+
+            alert(`You updated the rating to ${rating} stars!`);
+        }
+
+        function removeBook(button) {
+            // Ask for confirmation before removing
+            let confirmRemove = confirm("Are you sure you want to remove this book from your collection?");
+            
+            if (confirmRemove) {
+                // Find the parent column containing the book card
+                let bookCard = button.closest('.col-md-4');
+                
+                // Add the removing class to trigger fade-out animation
+                bookCard.classList.add('removing');
+
+                // Wait for animation to complete before actually removing
+                setTimeout(() => {
+                    bookCard.remove();        // Remove the element from DOM
+                    reorganizeGrid();         // Reorganize remaining cards
+                }, 500);  // 500ms = 0.5s, matching CSS transition
+
+                alert("Book has been removed from your collection!");
+            }
+        }
+
+        function reorganizeGrid() {
+            // Get all remaining book cards
+            let bookCards = document.querySelectorAll('.col-md-4');
+            let row = document.querySelector('.row');
+
+            // Temporarily disable transitions for instant repositioning
+            bookCards.forEach(card => {
+                card.style.transition = 'none';
+                card.offsetHeight;  // Force browser to reflow
+            });
+
+            // Use requestAnimationFrame to ensure smooth animation
+            requestAnimationFrame(() => {
+                bookCards.forEach(card => {
+                    // Re-enable transitions
+                    card.style.transition = 'all 0.5s ease';
+                    // Reset card appearance
+                    card.style.opacity = '1';
+                    card.style.transform = 'scale(1)';
+                    // Move card to its new position
+                    row.appendChild(card);
+                });
+            });
+        }
+    </script>
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-dark"> 
+            <div class="container-fluid"> 
+                <ul class="navbar-nav"> 
+                    <li class="nav-item"> 
+                        <a href="home.html" class="navbar-brand"><img src="logos/logo.png" style="width:40px" class="rounded-pill"></a> 
+                    </li> 
+                    <li class="nav-item"> 
+                        <a href="home.html" class="nav-link">Home</a> 
+                    </li> 
+                    <li class="nav-item"> 
+                        <a href="books.html" class="nav-link">Your Books</a> 
+                    </li>
+                    <li class="nav-item dropdown"> 
+                        <a href="genres.html" class="nav-link">Genres</a> 
+                        <ul class="dropdown-menu"> 
+                            <li><a href="genres.html#self-help" class="dropdown-item">Self-Help</a></li> 
+                            <li><a href="genres.html#mystery" class="dropdown-item">Mystery</a></li>  
+                            <li><a href="genres.html#romance" class="dropdown-item">Romance</a></li> 
+                            <li><a href="genres.html#fantasy" class="dropdown-item">Fantasy</a></li>  
+                            <li><a href="genres.html#classics" class="dropdown-item">Classics</a></li> 
+                            <li><a href="genres.html#drama" class="dropdown-item">Drama</a></li>  
+                        </ul>
+                    </li>
+                    <li class="nav-item"> 
+                        <a href="contact.html" class="nav-link">Contact</a> 
+                    </li> 
+                </ul> 
+
+                <!-- Search Bar -->
+                <div class="search-bar">
+                    <input type="text" class="form-control" placeholder="Search for books..." aria-label="Search">
+                </div>
+
+                <!-- Right-side Logo with Menu -->
+                <div class="right-logo">
+                    <div class="dropdown">
+                        <a href="#" class="navbar-brand" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <img src="logos/pfp.png" style="width:40px" class="rounded-pill">
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+                            <li><a class="dropdown-item" href="reading.html">Currently Reading</a></li>
+                            <li><a class="dropdown-item" href="toRead.html">Readlist</a></li>
+                            <li><a class="dropdown-item" href="accountInfo.html">Account Info</a></li>
+                            <li><a class="dropdown-item" href="index.html">Logout </a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div> 
+        </nav> 
+    </header>
+
+    <div class="container">
+        <h2 class="text-center">Your Books</h2>
+        <div class="accordion" id="bookAccordion">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="book-card">
+                        <img src="logos/shining.jpeg" alt="The Shining" class="book-image">
+                        <h4 class="book-title" data-bs-toggle="collapse" data-bs-target="#plot1">The Shining</h4>
+                        <p>by Stephen King</p>
+                        <div class="rating-display" id="ratingDisplay1">
+                            <div class="stars">★★★★☆</div>
+                        </div>
+                        <p class="pages-info">Total Pages: 500</p>
+                        <p class="pages-info">Pages Read: <span id="pagesRead1">500</span></p>
+                        <div class="progress">
+                            <div class="progress-bar" id="progress1" role="progressbar" style="width: 100%;" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">Completed!</div>
+                        </div>
+                        <div class="button-container">
+                            <button class="edit-btn" onclick="editRating(1)">Edit Rating</button>
+                            <button class="remove-btn" onclick="removeBook(this)">Remove from Books</button>
+                        </div>
+                        <div id="plot1" class="collapse" data-bs-parent="#bookAccordion">
+                            <p>Jack Torrance's new job at the Overlook Hotel is the perfect chance for a fresh start. As the off-season caretaker at the atmospheric old hotel, he'll have plenty of time to spend reconnecting with his family and working on his writing. But as the harsh winter weather sets in, the idyllic location feels ever more remote...and more sinister. And the only one to notice the strange and terrible forces gathering around the Overlook is Danny Torrance, a uniquely gifted five-year-old.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="book-card">
+                        <img src="logos/cristo.jpeg" alt="The Count of Monte Cristo" class="book-image">
+                        <h4 class="book-title" data-bs-toggle="collapse" data-bs-target="#plot2">The Count of Monte Cristo</h4>
+                        <p>by Alexander Dumas</p>
+                        <div class="rating-display" id="ratingDisplay2">
+                            <div class="stars">★★★★★</div>
+                        </div>
+                        <p class="pages-info">Total Pages: 1200</p>
+                        <p class="pages-info">Pages Read: <span id="pagesRead2">1200</span></p>
+                        <div class="progress">
+                            <div class="progress-bar" id="progress2" role="progressbar" style="width: 100%;" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">Completed!</div>
+                        </div>
+                        <div class="button-container">
+                            <button class="edit-btn" onclick="editRating(2)">Edit Rating</button>
+                            <button class="remove-btn" onclick="removeBook(this)">Remove from Books</button>
+                        </div>
+                        <div id="plot2" class="collapse" data-bs-parent="#bookAccordion">
+                            <p>Thrown in prison for a crime he has not committed, Edmond Dantès is confined to the grim fortress of If. There he learns of a great hoard of treasure hidden on the Isle of Monte Cristo and becomes determined not only to escape but also to plot the destruction of the three men responsible for his incarceration.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="book-card">
+                        <img src="logos/candp.jpeg" alt="Crime and Punishment" class="book-image">
+                        <h4 class="book-title" data-bs-toggle="collapse" data-bs-target="#plot3">Crime and Punishment</h4>
+                        <p>by Fyodor Dostoevesky</p>
+                        <div class="rating-display" id="ratingDisplay3">
+                            <div class="stars">★★★★☆</div>
+                        </div>
+                        <p class="pages-info">Total Pages: 700</p>
+                        <p class="pages-info">Pages Read: <span id="pagesRead3">700</span></p>
+                        <div class="progress">
+                            <div class="progress-bar" id="progress3" role="progressbar" style="width: 100%;" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">Completed!</div>
+                        </div>
+                        <div class="button-container">
+                            <button class="edit-btn" onclick="editRating(3)">Edit Rating</button>
+                            <button class="remove-btn" onclick="removeBook(this)">Remove from Books</button>
+                        </div>
+                        <div id="plot3" class="collapse" data-bs-parent="#bookAccordion">
+                            <p>Raskolnikov, a destitute and desperate former student, wanders through the slums of St Petersburg and commits a random murder without remorse or regret. He imagines himself to be a great man, a Napoleon: acting for a higher purpose beyond conventional moral law. But as he embarks on a dangerous game of cat and mouse with a suspicious police investigator, Raskolnikov is pursued by the growing voice of his conscience and finds the noose of his own guilt tightening around his neck. Only Sonya, a downtrodden sex worker, can offer the chance of redemption.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="book-card">
+                        <img src="logos/anxious.jpeg" alt="Anxious People" class="book-image">
+                        <h4 class="book-title" data-bs-toggle="collapse" data-bs-target="#plot4">Anxious People</h4>
+                        <p>by Fredrick Backman</p>
+                        <div class="rating-display" id="ratingDisplay4">
+                            <div class="stars">★★★★☆</div>
+                        </div>
+                        <p class="pages-info">Total Pages: 400</p>
+                        <p class="pages-info">Pages Read: <span id="pagesRead4">400</span></p>
+                        <div class="progress">
+                            <div class="progress-bar" id="progress4" role="progressbar" style="width: 100%;" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">Completed!</div>
+                        </div>
+                        <div class="button-container">
+                            <button class="edit-btn" onclick="editRating(4)">Edit Rating</button>
+                            <button class="remove-btn" onclick="removeBook(this)">Remove from Books</button>
+                        </div>
+                        <div id="plot4" class="collapse" data-bs-parent="#bookAccordion">
+                            <p>Looking at real estate isn't usually a life-or-death situation, but an apartment open house becomes just that when a failed bank robber bursts in and takes a group of strangers hostage. The captives include a recently retired couple who relentlessly hunt down fixer-uppers to avoid the painful truth that they can't fix up their own marriage. There's a wealthy banker who has been too busy making money to care about anyone else and a young couple who are about to have their first child but can't seem to agree on anything, from where they want to live to how they met in the first place. Add to the mix an eighty-seven-year-old woman who has lived long enough not to be afraid of someone waving a gun in her face, a flustered but still-ready-to-make-a-deal real estate agent, and a mystery man who has locked himself in the apartment's only bathroom, and you've got the worst group of hostages in the world.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="book-card">
+                        <img src="logos/hail.jpeg" alt="Project Hail Mary" class="book-image">
+                        <h4 class="book-title" data-bs-toggle="collapse" data-bs-target="#plot5">Project Hail Mary</h4>
+                        <p>by Andy Wier</p>
+                        <div class="rating-display" id="ratingDisplay5">
+                            <div class="stars">★★★★☆</div>
+                        </div>  
+                        <p class="pages-info">Total Pages: 500</p>
+                        <p class="pages-info">Pages Read: <span id="pagesRead5">500</span></p>
+                        <div class="progress">
+                            <div class="progress-bar" id="progress5" role="progressbar" style="width: 100%;" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">Completed!</div>
+                        </div>
+                        <div class="button-container">
+                            <button class="edit-btn" onclick="editRating(5)">Edit Rating</button>
+                            <button class="remove-btn" onclick="removeBook(this)">Remove from Books</button>
+                        </div>
+                        <div id="plot5" class="collapse" data-bs-parent="#bookAccordion">
+                            <p>Ryland Grace is the sole survivor on a desperate, last-chance mission—and if he fails, humanity and the earth itself will perish.
+
+                                Except that right now, he doesn't know that. He can't even remember his own name, let alone the nature of his assignment or how to complete it.
+                                
+                                All he knows is that he's been asleep for a very, very long time. And he's just been awakened to find himself millions of miles from home, with nothing but two corpses for company.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="text-center mt-4">
+            <a href="home.html" class="btn btn-custom" style="background-color: #6200ea; color: white; border-radius: 50px; padding: 10px 20px;">Back to Home</a>
+        </div>
+    </div>
+    <footer class="footer mt-5 py-3 text-center" style="background-color: #1e1e1e; color: #e0e0e0;">
+        <div class="container">
+            <p>&copy; 2025 YourBooks | <a href="#" style="color: #bb86fc; text-decoration: none;">Privacy Policy</a> | <a href="#" style="color: #bb86fc; text-decoration: none;">Terms of Service</a></p>
+            <p>Follow us on
+                <a href="#" style="color: #bb86fc; text-decoration: none;">Facebook</a>,
+                <a href="#" style="color: #bb86fc; text-decoration: none;">Twitter</a>,
+                <a href="#" style="color: #bb86fc; text-decoration: none;">Instagram</a>
+            </p>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To Read - YourBooks</title>
+    <link href="styles.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.1/dist/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" href="nav.css">
+    <style>
+        /*ADDED FOR SMOOTH SCROLLING */
+        html {
+            scroll-behavior: smooth;
+        }
+         body {
+            background-color: #121212;
+            color: #e0e0e0;
+        }
+        
+        .book-card {
+            background-color: #1e1e1e;
+            padding: 20px;
+            border-radius: 10px;
+            height: 100%;
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .book-card:hover {
+            transform: translateY(-5px);
+        }
+        .book-title {
+            color: #bb86fc;
+            margin-bottom: 10px;
+            cursor: pointer;
+            font-size: 1.2em;
+        }
+        .book-image {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+        .read-btn {
+            margin-top: 10px;
+            background-color: #bb86fc;
+            color: #121212;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .read-btn:hover {
+            background-color: #6200ea;
+            color: white;
+        }
+        .rating {
+            color: #f4c542;
+            font-size: 1.2rem;
+        }
+        .stars {
+            color: #bb86fc;
+            font-size: 20px;
+            margin: 10px 0;
+        }
+        .rating-display {
+            margin: 10px 0;
+        }
+        .pages-info {
+            color: #bb86fc;
+            font-size: 0.9em;
+            margin: 10px 0;
+            padding: 5px;
+            background-color: rgba(187, 134, 252, 0.1);
+            border-radius: 5px;
+            display: inline-block;
+        }
+        .reading-progress {
+            display: none;
+            margin-top: 15px;
+        }
+        .progress {
+            height: 20px;
+            background-color: #333;
+            margin: 15px 0;
+        }
+        .progress-bar {
+            background-color: #bb86fc;
+        }
+        /* Button Styling */
+        .btn-primary {
+            background-color: #bb86fc;
+            color: #121212;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            margin: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background-color: #6200ea;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .btn-primary:disabled {
+            background-color: #4a4a4a;
+            color: #888;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .remove-btn {
+            background-color: #cf6679;
+            color: #121212;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            margin: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .remove-btn:hover {
+            background-color: #a00037;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Button container for better spacing */
+        .button-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        /* Update book card to include button container
+        .book-card {
+            /* ... existing styles ... 
+            display: flex;
+            flex-direction: column;
+        } */
+
+        .book-card .button-container {
+            margin-top: auto;
+        }
+
+        /* Add these styles for smooth transitions */
+        .col-md-4 {
+            transition: all 0.5s ease;
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .col-md-4.removing {
+            opacity: 0;
+            transform: scale(0.8);
+        }
+
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: flex-start;
+        }
+
+        /* Adjust the column width to account for the gap */
+        @media (min-width: 768px) {
+            .col-md-4 {
+                flex: 0 0 calc(33.333% - 14px);
+                max-width: calc(33.333% - 14px);
+            }
+        }
+
+        /* Ensure container has proper spacing */
+        .container {
+            padding: 20px;
+        }
+    </style>
+    
+</head>
+<body>
+
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-dark"> 
+            <div class="container-fluid"> 
+                <a href="home.html" class="navbar-brand"><img src="logos/logo.png" style="width:40px" class="rounded-pill"></a> 
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav me-auto"> 
+                        <li class="nav-item"> <a href="home.html" class="nav-link">Home</a> </li> 
+                        <li class="nav-item"> <a href="books.html" class="nav-link">Your Books</a> </li>
+                        <li class="nav-item dropdown"> 
+                            <a href="genres.html" class="nav-link">Genres</a> 
+                            <ul class="dropdown-menu"> 
+                                <li><a href="genres.html#self-help" class="dropdown-item">Self-Help</a></li> 
+                                <li><a href="genres.html#mystery" class="dropdown-item">Mystery</a></li>  
+                                <li><a href="genres.html#romance" class="dropdown-item">Romance</a></li> 
+                                <li><a href="genres.html#fantasy" class="dropdown-item">Fantasy</a></li>  
+                                <li><a href="genres.html#classics" class="dropdown-item">Classics</a></li> 
+                                <li><a href="genres.html#drama" class="dropdown-item">Drama</a></li>  
+                            </ul>
+                        </li>
+                        <li class="nav-item"> <a href="contact.html" class="nav-link">Contact</a> </li> 
+                    </ul>
+                    <div class="search-bar">
+                        <input type="text" class="form-control" placeholder="Search for books...">
+                    </div>
+                    <div class="right-logo dropdown">
+                        <a href="#" class="navbar-brand" id="profileDropdown" role="button" data-bs-toggle="dropdown">
+                            <img src="logos/pfp.png" style="width: 40px" class="rounded-pill">
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">    
+                            <li><a class="dropdown-item" href="reading.html">Currently Reading</a></li>     
+                            <li><a class="dropdown-item" href="toRead.html">Readlist</a></li>
+                            <li><a class="dropdown-item" href="accountInfo.html">Account Info</a></li>
+                            <li><a class="dropdown-item" href="index.html">Logout </a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div> 
+        </nav> 
+    </header>
+
+    <div class="container mt-5">
+        <h2 class="text-center mb-4" style="color: #bb86fc;">Your Reading List</h2>
+        
+        <div class="row">
+            <!-- Book Card 1 -->
+            <div class="col-md-4 mb-4">
+                <div class="book-card">
+                    <img src="logos/dune.jpeg" alt="Dune" class="book-image">
+                    <h3 class="book-title" data-bs-toggle="collapse" data-bs-target="#plot1">Dune</h3>
+                    <div id="plot1" class="collapse">
+                        <p>Set on the desert planet Arrakis, Dune is the story of the boy Paul Atreides, heir to a noble family tasked with ruling an inhospitable world where the only thing of value is the "spice" melange...</p>
+                    </div>
+                    <p>By Frank Herbert</p>
+                    <div class="rating-display" id="ratingDisplay1"></div>
+                    <p class="pages-info">Total Pages: 412</p>
+                    <div class="button-container">
+                        <button class="btn btn-primary" onclick="BookManager.addToReadingList(this, 1, 412)">Start Reading</button>
+                        <button class="btn btn-secondary" onclick="BookManager.removeFromReadlist(this)">Remove from List</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Book Card 2 -->
+            <div class="col-md-4 mb-4">
+                <div class="book-card">
+                    <img src="logos/catch22.jpg" alt="Catch-22" class="book-image">
+                    <h3 class="book-title" data-bs-toggle="collapse" data-bs-target="#plot2">Catch-22</h3>
+                    <div id="plot2" class="collapse">
+                        <p>Set in Italy during World War II, this is the story of the incomparable, malingering bombardier, Yossarian, a hero who is furious because thousands of people he has never met are trying to kill him...</p>
+                    </div>
+                    <p>By Joseph Heller</p>
+                    <div class="rating-display" id="ratingDisplay2"></div>
+                    <p class="pages-info">Total Pages: 453</p>
+                    <div class="button-container">
+                        <button class="btn btn-primary" onclick="BookManager.addToReadingList(this, 2, 453)">Start Reading</button>
+                        <button class="btn btn-secondary" onclick="BookManager.removeFromReadlist(this)">Remove from List</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Book Card 3 -->
+            <div class="col-md-4 mb-4">
+                <div class="book-card">
+                    <img src="logos/1984.jpg" alt="1984" class="book-image">
+                    <h3 class="book-title" data-bs-toggle="collapse" data-bs-target="#plot3">1984</h3>
+                    <div id="plot3" class="collapse">
+                        <p>In a totalitarian future society, a man, whose daily work is rewriting history, tries to rebel by falling in love...</p>
+                    </div>
+                    <p>By George Orwell</p>
+                    <div class="rating-display" id="ratingDisplay3"></div>
+                    <p class="pages-info">Total Pages: 328</p>
+                    <div class="button-container">
+                        <button class="btn btn-primary" onclick="BookManager.addToReadingList(this, 3, 328)">Start Reading</button>
+                        <button class="btn btn-secondary" onclick="BookManager.removeFromReadlist(this)">Remove from List</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!--  -->
+
+    <footer class="footer mt-5 py-3 text-center" style="background-color: #1e1e1e; color: #e0e0e0;">
+        <div class="container">
+            <p>&copy; 2025 YourBooks | <a href="#" style="color: #bb86fc; text-decoration: none;">Privacy Policy</a> | <a href="#" style="color: #bb86fc; text-decoration: none;">Terms of Service</a></p>
+            <p>Follow us on 
+                <a href="#" style="color: #bb86fc; text-decoration: none;">Facebook</a>, 
+                <a href="#" style="color: #bb86fc; text-decoration: none;">Twitter</a>, 
+                <a href="#" style="color: #bb86fc; text-decoration: none;">Instagram</a>
+            </p>
+        </div>
+    </footer>
+    <script src="bookProgress.js"></script>
+    <script>
+        // Add this method to BookManager class in bookProgress.js if not already present
+        BookManager.removeFromReadlist = function(button) {
+            if (confirm("Are you sure you want to remove this book from your reading list?")) {
+                const bookCard = button.closest('.col-md-4');
+                bookCard.style.opacity = '0';
+                setTimeout(() => {
+                    bookCard.remove();
+                }, 300);
+            }
+        };
+    </script>
+</body>
+</html>

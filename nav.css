@@ -1,0 +1,78 @@
+            /* This Whole portion is the Starting  for designing the navbar */
+        /* CSS FOR BASIC NAVBAR STYLING */
+        .navbar {
+            background-color: #1e1e1e;
+        }
+        .navbar-brand, .nav-link {
+            color: #e0e0e0;
+        }
+        .navbar-brand:hover, .nav-link:hover {
+            color: #bb86fc;
+        }
+
+        /*  CSS FOR DROPDOWN MENU OF NAVBAR */
+
+        .dropdown-menu {
+            background-color: #333;
+        }
+        .dropdown-item {
+            color: #e0e0e0;
+        }
+        .dropdown-item:hover {
+            background-color: #6200ea;
+            color: #fff;
+        }
+        .nav-item.dropdown:hover .dropdown-menu {
+            display: block;
+        }
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            background-color: #333;
+            box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        /* CSS FOR NAVBAR SPACING AND STYLING OF SEARCH BAR */
+
+        .navbar .container-fluid {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navbar .navbar-nav {
+            display: flex;
+            justify-content: space-around;
+            width: 70%;
+        }
+        .navbar .navbar-nav .nav-item {
+            margin: 0 10px;
+        }
+        .navbar .search-bar input {
+            background-color: #333;
+            color: #e0e0e0;
+            border: 1px solid #bb86fc;
+            border-radius: 20px;
+            padding: 10px;
+            width: 100%;
+        }
+        .navbar .search-bar input::placeholder {
+            color: #bb86fc;
+        }
+        .navbar .search-bar input:focus {
+            background-color: #444;
+            border-color: #bb86fc;
+            box-shadow: 0 0 5px rgba(187, 134, 252, 0.8);
+        }
+       /* Position of search bar */
+        .navbar .navbar-nav .search-bar {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50%;
+        }
+        
+        .navbar .navbar-nav .right-logo {
+            position: absolute;
+            right: 10px;
+        }
+       /* This Whole portion is the end for designing the navbar */

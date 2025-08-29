@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Genres - BookTracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+        <link rel="stylesheet" href="nav.css">
+   <style>
+        body {
+            background-color: #121212;
+            color: white;
+        }
+        @media (max-width: 991px) {
+            .navbar-nav {
+                padding: 1rem 0;
+            }
+            
+            .search-bar {
+                margin: 1rem 0;
+                width: 100%;
+            }
+            
+            .search-bar input {
+                width: 100%;
+            }
+        }
+
+        .genre-section {
+            margin: 40px 0;
+            padding: 20px;
+            background-color: #1f1f1f;
+            border-radius: 10px;
+        }
+
+        .genre-title {
+            color: #bb86fc;
+            margin-bottom: 20px;
+        }
+
+        .book-card {
+            background-color: #1e1e1e;
+            padding: 20px;
+            border-radius: 10px;
+            height: 100%;
+            transition: transform 0.3s ease;
+        }
+
+        .book-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .book-image {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+
+        .book-title {
+            color: #bb86fc;
+            margin-bottom: 10px;
+            cursor: pointer;
+        }
+
+        .button-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn-primary, .toread-btn {
+            background-color: #bb86fc;
+            color: #121212;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .btn-primary:hover, .toread-btn:hover {
+            background-color: #6200ea;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .btn-primary:disabled {
+            background-color: #4a4a4a;
+            color: #888;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .reading-progress {
+            display: none;
+            margin: 15px 0;
+        }
+
+        .progress {
+            background-color: #2d2d2d;
+            height: 20px;
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+
+        .progress-bar {
+            background-color: #bb86fc;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .update-btn {
+            background-color: #bb86fc;
+            color: #121212;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            margin: 5px;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .update-btn:hover {
+            background-color: #6200ea;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .stars {
+            color: #bb86fc;
+            font-size: 1.2em;
+            margin: 10px 0;
+            text-align: center;
+        }
+
+        .rating-display {
+            text-align: center;
+            margin: 10px 0;
+            min-height: 25px;
+            color: #bb86fc;
+        }
+
+        .pages-info {
+            color: #bb86fc;
+            font-size: 0.9em;
+            margin: 10px 0;
+            padding: 5px;
+            background-color: rgba(187, 134, 252, 0.1);
+            border-radius: 5px;
+            display: inline-block;
+        }
+
+        /* Modal styling for prompts */
+        .custom-modal {
+            background-color: #1f1f1f;
+            color: white;
+            border: 1px solid #bb86fc;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .custom-modal input {
+            background-color: #2d2d2d;
+            border: 1px solid #bb86fc;
+            color: white;
+            padding: 8px;
+            border-radius: 5px;
+            width: 100%;
+            margin: 10px 0;
+        }
+
+        .custom-modal button {
+            background-color: #bb86fc;
+            color: #121212;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            margin: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .custom-modal button:hover {
+            background-color: #6200ea;
+            color: white;
+        }
+
+        /* Alert styling */
+        .custom-alert {
+            background-color: #1f1f1f;
+            color: white;
+            border: 1px solid #bb86fc;
+            border-radius: 10px;
+            padding: 15px;
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Disabled button state */
+        .btn-primary:disabled, 
+        .toread-btn:disabled,
+        .update-btn:disabled {
+            background-color: #4a4a4a;
+            color: #888;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Reading progress section */
+        .reading-progress {
+            background-color: #2d2d2d;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .reading-progress p {
+            color: #bb86fc;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-dark"> 
+            <div class="container-fluid"> 
+                <a href="home.html" class="navbar-brand">
+                    <img src="logos/logo.png" style="width:40px" alt="Logo" class="rounded-pill">
+                </a> 
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav me-auto"> 
+                        <li class="nav-item"> <a href="home.html" class="nav-link">Home</a> </li> 
+                        <li class="nav-item"> <a href="books.html" class="nav-link">Your Books</a> </li>
+                        <li class="nav-item dropdown"> 
+                            <a href="genres.html" class="nav-link">Genres</a> 
+                            <ul class="dropdown-menu"> 
+                                <li><a href="genres.html#self-help" class="dropdown-item">Self-Help</a></li> 
+                                <li><a href="genres.html#mystery" class="dropdown-item">Mystery</a></li>  
+                                <li><a href="genres.html#romance" class="dropdown-item">Romance</a></li> 
+                                <li><a href="genres.html#fantasy" class="dropdown-item">Fantasy</a></li>  
+                                <li><a href="genres.html#classics" class="dropdown-item">Classics</a></li> 
+                                <li><a href="genres.html#drama" class="dropdown-item">Drama</a></li>  
+                            </ul>
+                        </li>
+                        <li class="nav-item"> <a href="contact.html" class="nav-link">Contact</a> </li> 
+                    </ul>
+                    <div class="search-bar">
+                        <input type="text" class="form-control" placeholder="Search for books...">
+                    </div>
+                    <div class="right-logo dropdown">
+                        <a href="#" class="navbar-brand" id="profileDropdown" role="button" data-bs-toggle="dropdown">
+                            <img src="logos/pfp.png" style="width:40px" alt="Profile" class="rounded-pill">
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">    
+                            <li><a class="dropdown-item" href="reading.html">Currently Reading</a></li>     
+                            <li><a class="dropdown-item" href="toRead.html">Readlist</a></li>
+                            <li><a class="dropdown-item" href="accountInfo.html">Account Info</a></li>
+                            <li><a class="dropdown-item" href="index.html">Logout</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div> 
+        </nav> 
+    </header>    
+
+    <div class="container">
+        <h2 style="color: #bb86fc" class="text-center mt-4">Genres</h2>
+        
+        <!-- Self-Help Section -->
+        <section id="self-help" class="genre-section">
+            <h3 class="genre-title">Self-Help</h3>
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="book-card">
+                        <img src="logos/atomic-habits.jpg" alt="Atomic Habits" class="book-image">
+                        <h4 class="book-title" data-bs-toggle="collapse" data-bs-target="#plot1">Atomic Habits</h4>
+                        <p>by James Clear</p>
+                        <p class="pages-info">Total Pages: 320</p>
+                        <div class="rating-display" id="ratingDisplay1"></div>
+                        <div id="plot1" class="collapse" data-bs-parent="#bookAccordion">
+                            <p>A practical guide to building good habits and breaking bad ones. Learn how tiny changes can lead to remarkable results.</p>
+                        </div>
+                        <div class="reading-progress" id="progressSection1" style="display: none;">
+                            <p>Pages Read: <span id="pagesRead1">0</span> / 320</p>
+                            <div class="progress">
+                                <div class="progress-bar" id="progressBar1" role="progressbar" style="width: 0%;" 
+                                     aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
+                            </div>
+                            <button class="update-btn" onclick="updatePages(1, 320)">Update Pages</button>
+                        </div>
+                        <div class="button-container">
+                            <button class="btn btn-primary" onclick="BookManager.addToReadingList(this, 1, 320)">Add to Reading List</button>
+                            <button class="toread-btn" onclick="addToReadlist(this)">Add to Readlist</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="book-card">
+                        <img src="logos/think-grow-rich.jpg" alt="Think and Grow Rich" class="book-image">
+                        <h4 class="book-title" data-bs-toggle="collapse" data-bs-target="#plot2">Think and Grow Rich</h4>
+                        <p>by Napoleon Hill</p>
+                        <p class="pages-info">Total Pages: 238</p>
+                        <div class="rating-display" id="ratingDisplay2"></div>
+                        <div id="plot2" class="collapse" data-bs-parent="#bookAccordion">
+                            <p>A classic self-help book that explores the philosophy of personal achievement and financial success.</p>
+                        </div>
+                        <div class="reading-progress" id="progressSection2" style="display: none;">
+                            <p>Pages Read: <span id="pagesRead2">0</span> / 238</p>
+                            <div class="progress">
+                                <div class="progress-bar" id="progressBar2" role="progressbar" style="width: 0%;" 
+                                     aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
+                            </div>
+                            <button class="update-btn" onclick="updatePages(2, 238)">Update Pages</button>
+                        </div>
+                        <div class="button-container">
+                            <button class="btn btn-primary" onclick="BookManager.addToReadingList(this, 2, 238)">Add to Reading List</button>
+                            <button class="toread-btn" onclick="addToReadlist(this)">Add to Readlist</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="book-card">
+                        <img src="logos/power-of-now.jpg" alt="The Power of Now" class="book-image">
+                        <h4 class="book-title" data-bs-toggle="collapse" data-bs-target="#plot3">The Power of Now</h4>
+                        <p>by Eckhart Tolle</p>
+                        <p class="pages-info">Total Pages: 236</p>
+                        <div class="rating-display" id="ratingDisplay3"></div>
+                        <div id="plot3" class="collapse" data-bs-parent="#bookAccordion">
+                            <p>A guide to spiritual enlightenment and living in the present moment.</p>
+                        </div>
+                        <div class="reading-progress" id="progressSection3" style="display: none;">
+                            <p>Pages Read: <span id="pagesRead3">0</span> / 236</p>
+                            <div class="progress">
+                                <div class="progress-bar" id="progressBar3" role="progressbar" style="width: 0%;" 
+                                     aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
+                            </div>
+                            <button class="update-btn" onclick="updatePages(3, 236)">Update Pages</button>
+                        </div>
+                        <div class="button-container">
+                            <button class="btn btn-primary" onclick="BookManager.addToReadingList(this, 3, 236)">Add to Reading List</button>
+                            <button class="toread-btn" onclick="addToReadlist(this)">Add to Readlist</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Mystery Section -->
+        <section id="mystery" class="genre-section">
+            <h3 class="genre-title">Mystery</h3>
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="book-card">
+                        <img src="logos/gone-girl.jpg" alt="Gone Girl" class="book-image">
+                        <h4 class="book-title" data-bs-toggle="collapse" data-bs-target="#plot4">Gone Girl</h4>
+                        <p>by Gillian Flynn</p>
+                        <p class="pages-info">Total Pages: 432</p>
+                        <div class="rating-display" id="ratingDisplay4"></div>
+                        <div id="plot4" class="collapse" data-bs-parent="#bookAccordion">
+                            <p>A gripping psychological thriller about a marriage gone terribly wrong.</p>
+                        </div>
+                        <div class="reading-progress" id="progressSection4" style="display: none;">
+                            <p>Pages Read: <span id="pagesRead4">0</span> / 432</p>
+                            <div class="progress">
+                                <div class="progress-bar" id="progressBar4" role="progressbar" style="width: 0%;" 
+                                     aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
+                            </div>
+                            <button class="update-btn" onclick="updatePages(4, 432)">Update Pages</button>
+                        </div>
+                        <div class="button-container">
+                            <button class="btn btn-primary" onclick="BookManager.addToReadingList(this, 4, 432)">Add to Reading List</button>
+                            <button class="toread-btn" onclick="addToReadlist(this)">Add to Readlist</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="book-card">
+                        <img src="logos/da-vinci-code.jpg" alt="The Da Vinci Code" class="book-image">
+                        <h4 class="book-title" data-bs-toggle="collapse" data-bs-target="#plot5">The Da Vinci Code</h4>
+                        <p>by Dan Brown</p>
+                        <p class="pages-info">Total Pages: 489</p>
+                        <div class="rating-display" id="ratingDisplay5"></div>
+                        <div id="plot5" class="collapse" data-bs-parent="#bookAccordion">
+                            <p>A thrilling mystery involving secret societies, religious conspiracies, and ancient symbols.</p>
+                        </div>
+                        <div class="reading-progress" id="progressSection5" style="display: none;">
+                            <p>Pages Read: <span id="pagesRead5">0</span> / 489</p>
+                            <div class="progress">
+                                <div class="progress-bar" id="progressBar5" role="progressbar" style="width: 0%;" 
+                                     aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
+                            </div>
+                            <button class="update-btn" onclick="updatePages(5, 489)">Update Pages</button>
+                        </div>
+                        <div class="button-container">
+                            <button class="btn btn-primary" onclick="BookManager.addToReadingList(this, 5, 489)">Add to Reading List</button>
+                            <button class="toread-btn" onclick="addToReadlist(this)">Add to Readlist</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="book-card">
+                        <img src="logos/sherlock.jpg" alt="Sherlock Holmes" class="book-image">
+                        <h4 class="book-title" data-bs-toggle="collapse" data-bs-target="#plot6">The Adventures of Sherlock Holmes</h4>
+                        <p>by Arthur Conan Doyle</p>
+                        <p class="pages-info">Total Pages: 307</p>
+                        <div class="rating-display" id="ratingDisplay6"></div>
+                        <div id="plot6" class="collapse" data-bs-parent="#bookAccordion">
+                            <p>A collection of twelve detective stories featuring the legendary Sherlock Holmes.</p>
+                        </div>
+                        <div class="reading-progress" id="progressSection6" style="display: none;">
+                            <p>Pages Read: <span id="pagesRead6">0</span> / 307</p>
+                            <div class="progress">
+                                <div class="progress-bar" id="progressBar6" role="progressbar" style="width: 0%;" 
+                                     aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
+                            </div>
+                            <button class="update-btn" onclick="updatePages(6, 307)">Update Pages</button>
+                        </div>
+                        <div class="button-container">
+                            <button class="btn btn-primary" onclick="BookManager.addToReadingList(this, 6, 307)">Add to Reading List</button>
+                            <button class="toread-btn" onclick="addToReadlist(this)">Add to Readlist</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Romance Section -->
+        <section id="romance" class="genre-section">
+            <h3 class="genre-title">Romance</h3>
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="book-card">
+                        <img src="logos/pride-prejudice.jpg" alt="Pride and Prejudice" class="book-image">
+                        <h4 class="book-title" data-bs-toggle="collapse" data-bs-target="#plot7">Pride and Prejudice</h4>
+                        <p>by Jane Austen</p>
+                        <p class="pages-info">Total Pages: 432</p>
+                        <div class="rating-display" id="ratingDisplay7"></div>
+                        <div id="plot7" class="collapse" data-bs-parent="#bookAccordion">
+                            <p>A timeless romance about the spirited Elizabeth Bennet and the proud Mr. Darcy.</p>
+                        </div>
+                        <div class="reading-progress" id="progressSection7" style="display: none;">
+                            <p>Pages Read: <span id="pagesRead7">0</span> / 432</p>
+                            <div class="progress">
+                                <div class="progress-bar" id="progressBar7" role="progressbar" style="width: 0%;" 
+                                     aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
+                            </div>
+                            <button class="update-btn" onclick="updatePages(7, 432)">Update Pages</button>
+                        </div>
+                        <div class="button-container">
+                            <button class="btn btn-primary" onclick="BookManager.addToReadingList(this, 7, 432)">Add to Reading List</button>
+                            <button class="toread-btn" onclick="addToReadlist(this)">Add to Readlist</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="book-card">
+                        <img src="logos/notebook.jpg" alt="The Notebook" class="book-image">
+                        <h4 class="book-title" data-bs-toggle="collapse" data-bs-target="#plot8">The Notebook</h4>
+                        <p>by Nicholas Sparks</p>
+                        <p class="pages-info">Total Pages: 214</p>
+                        <div class="rating-display" id="ratingDisplay8"></div>
+                        <div id="plot8" class="collapse" data-bs-parent="#bookAccordion">
+                            <p>A passionate tale of love lost and found, spanning decades.</p>
+                        </div>
+                        <div class="reading-progress" id="progressSection8" style="display: none;">
+                            <p>Pages Read: <span id="pagesRead8">0</span> / 214</p>
+                            <div class="progress">
+                                <div class="progress-bar" id="progressBar8" role="progressbar" style="width: 0%;" 
+                                     aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
+                            </div>
+                            <button class="update-btn" onclick="updatePages(8, 214)">Update Pages</button>
+                        </div>
+                        <div class="button-container">
+                            <button class="btn btn-primary" onclick="BookManager.addToReadingList(this, 8, 214)">Add to Reading List</button>
+                            <button class="toread-btn" onclick="addToReadlist(this)">Add to Readlist</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="book-card">
+                        <img src="logos/it-ends-with-us.jpg" alt="It Ends With Us" class="book-image">
+                        <h4 class="book-title" data-bs-toggle="collapse" data-bs-target="#plot9">It Ends With Us</h4>
+                        <p>by Colleen Hoover</p>
+                        <p class="pages-info">Total Pages: 376</p>
+                        <div class="rating-display" id="ratingDisplay9"></div>
+                        <div id="plot9" class="collapse" data-bs-parent="#bookAccordion">
+                            <p>When a woman's first love suddenly reenters her life, her relationship with a charming neurosurgeon is upended and she must make an impossible choice.</p>
+                        </div>
+                        <div class="reading-progress" id="progressSection9" style="display: none;">
+                            <p>Pages Read: <span id="pagesRead9">0</span> / 376</p>
+                            <div class="progress">
+                                <div class="progress-bar" id="progressBar9" role="progressbar" style="width: 0%;" 
+                                     aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
+                            </div>
+                            <button class="update-btn" onclick="updatePages(9, 376)">Update Pages</button>
+                        </div>
+                        <div class="button-container">
+                            <button class="btn btn-primary" onclick="BookManager.addToReadingList(this, 9, 376)">Add to Reading List</button>
+                            <button class="toread-btn" onclick="addToReadlist(this)">Add to Readlist</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Fantasy Section -->
+        <section id="fantasy" class="genre-section">
+            <h3 class="genre-title">Fantasy</h3>
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="book-card">
+                        <img src="logos/harry-potter.jpg" alt="Harry Potter" class="book-image">
+                        <h4 class="book-title" data-bs-toggle="collapse" data-bs-target="#plot10">Harry Potter and the Sorcerer's Stone</h4>
+                        <p>by J.K. Rowling</p>
+                        <p class="pages-info">Total Pages: 309</p>
+                        <div class="rating-display" id="ratingDisplay10"></div>
+                        <div id="plot10" class="collapse" data-bs-parent="#bookAccordion">
+                            <p>The beginning of an epic journey of a young wizard at Hogwarts School of Witchcraft and Wizardry.</p>
+                        </div>
+                        <div class="reading-progress" id="progressSection10" style="display: none;">
+                            <p>Pages Read: <span id="pagesRead10">0</span> / 309</p>
+                            <div class="progress">
+                                <div class="progress-bar" id="progressBar10" role="progressbar" style="width: 0%;" 
+                                     aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
+                            </div>
+                            <button class="update-btn" onclick="updatePages(10, 309)">Update Pages</button>
+                        </div>
+                        <div class="button-container">
+                            <button class="btn btn-primary" onclick="BookManager.addToReadingList(this, 10, 309)">Add to Reading List</button>
+                            <button class="toread-btn" onclick="addToReadlist(this)">Add to Readlist</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4 mb-4">
+                    <div class="book-card">
+                        <img src="logos/lotr.jpg" alt="The Lord of the Rings" class="book-image">
+                        <h4 class="book-title" data-bs-toggle="collapse" data-bs-target="#plot11">The Fellowship of the Ring</h4>
+                        <p>by J.R.R. Tolkien</p>
+                        <p class="pages-info">Total Pages: 423</p>
+                        <div class="rating-display" id="ratingDisplay11"></div>
+                        <div id="plot11" class="collapse" data-bs-parent="#bookAccordion">
+                            <p>An epic fantasy adventure about a hobbit's quest to destroy a powerful ring.</p>
+                        </div>
+                        <div class="reading-progress" id="progressSection11" style="display: none;">
+                            <p>Pages Read: <span id="pagesRead11">0</span> / 423</p>
+                            <div class="progress">
+                                <div class="progress-bar" id="progressBar11" role="progressbar" style="width: 0%;" 
+                                     aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
+                            </div>
+                            <button class="update-btn" onclick="updatePages(11, 423)">Update Pages</button>
+                        </div>
+                        <div class="button-container">
+                            <button class="btn btn-primary" onclick="BookManager.addToReadingList(this, 11, 423)">Add to Reading List</button>
+                            <button class="toread-btn" onclick="addToReadlist(this)">Add to Readlist</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4 mb-4">
+                    <div class="book-card">
+                        <img src="logos/red-rising.jpg" alt="Red Rising" class="book-image">
+                        <h4 class="book-title" data-bs-toggle="collapse" data-bs-target="#plot12">Red Rising</h4>
+                        <p>by Pierce Brown</p>
+                        <p class="pages-info">Total Pages: 382</p>
+                        <div class="rating-display" id="ratingDisplay12"></div>
+                        <div id="plot12" class="collapse" data-bs-parent="#bookAccordion">
+                            <p>A thrilling tale of rebellion and survival in a color-coded society on Mars.</p>
+                        </div>
+                        <div class="reading-progress" id="progressSection12" style="display: none;">
+                            <p>Pages Read: <span id="pagesRead12">0</span> / 382</p>
+                            <div class="progress">
+                                <div class="progress-bar" id="progressBar12" role="progressbar" style="width: 0%;" 
+                                     aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
+                            </div>
+                            <button class="update-btn" onclick="updatePages(12, 382)">Update Pages</button>
+                        </div>
+                        <div class="button-container">
+                            <button class="btn btn-primary" onclick="BookManager.addToReadingList(this, 12, 382)">Add to Reading List</button>
+                            <button class="toread-btn" onclick="addToReadlist(this)">Add to Readlist</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Classics Section -->
+        <section id="classics" class="genre-section">
+            <h3 class="genre-title">Classics</h3>
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="book-card">
+                        <img src="logos/1984.jpg" alt="1984" class="book-image">
+                        <h4 class="book-title" data-bs-toggle="collapse" data-bs-target="#plot13">1984</h4>
+                        <p>by George Orwell</p>
+                        <p class="pages-info">Total Pages: 328</p>
+                        <div class="rating-display" id="ratingDisplay13"></div>
+                        <div id="plot13" class="collapse" data-bs-parent="#bookAccordion">
+                            <p>A dystopian novel about surveillance, control, and the manipulation of truth.</p>
+                        </div>
+                        <div class="reading-progress" id="progressSection13" style="display: none;">
+                            <p>Pages Read: <span id="pagesRead13">0</span> / 328</p>
+                            <div class="progress">
+                                <div class="progress-bar" id="progressBar13" role="progressbar" style="width: 0%;" 
+                                     aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
+                            </div>
+                            <button class="update-btn" onclick="updatePages(13, 328)">Update Pages</button>
+                        </div>
+                        <div class="button-container">
+                            <button class="btn btn-primary" onclick="BookManager.addToReadingList(this, 13, 328)">Add to Reading List</button>
+                            <button class="toread-btn" onclick="addToReadlist(this)">Add to Readlist</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4 mb-4">
+                    <div class="book-card">
+                        <img src="logos/great-gatsby.jpg" alt="The Great Gatsby" class="book-image">
+                        <h4 class="book-title" data-bs-toggle="collapse" data-bs-target="#plot14">The Great Gatsby</h4>
+                        <p>by F. Scott Fitzgerald</p>
+                        <p class="pages-info">Total Pages: 180</p>
+                        <div class="rating-display" id="ratingDisplay14"></div>
+                        <div id="plot14" class="collapse" data-bs-parent="#bookAccordion">
+                            <p>A tale of wealth, love, and the American Dream in the Roaring Twenties.</p>
+                        </div>
+                        <div class="reading-progress" id="progressSection14" style="display: none;">
+                            <p>Pages Read: <span id="pagesRead14">0</span> / 180</p>
+                            <div class="progress">
+                                <div class="progress-bar" id="progressBar14" role="progressbar" style="width: 0%;" 
+                                     aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
+                            </div>
+                            <button class="update-btn" onclick="updatePages(14, 180)">Update Pages</button>
+                        </div>
+                        <div class="button-container">
+                            <button class="btn btn-primary" onclick="BookManager.addToReadingList(this, 14, 180)">Add to Reading List</button>
+                            <button class="toread-btn" onclick="addToReadlist(this)">Add to Readlist</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4 mb-4">
+                    <div class="book-card">
+                        <img src="logos/moby-dick.jpg" alt="Moby Dick" class="book-image">
+                        <h4 class="book-title" data-bs-toggle="collapse" data-bs-target="#plot15">Moby Dick</h4>
+                        <p>by Herman Melville</p>
+                        <p class="pages-info">Total Pages: 585</p>
+                        <div class="rating-display" id="ratingDisplay15"></div>
+                        <div id="plot15" class="collapse" data-bs-parent="#bookAccordion">
+                            <p>The epic tale of Captain Ahab's obsessive quest for the white whale.</p>
+                        </div>
+                        <div class="reading-progress" id="progressSection15" style="display: none;">
+                            <p>Pages Read: <span id="pagesRead15">0</span> / 585</p>
+                            <div class="progress">
+                                <div class="progress-bar" id="progressBar15" role="progressbar" style="width: 0%;" 
+                                     aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
+                            </div>
+                            <button class="update-btn" onclick="updatePages(15, 585)">Update Pages</button>
+                        </div>
+                        <div class="button-container">
+                            <button class="btn btn-primary" onclick="BookManager.addToReadingList(this, 15, 585)">Add to Reading List</button>
+                            <button class="toread-btn" onclick="addToReadlist(this)">Add to Readlist</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Drama Section -->
+        <section id="drama" class="genre-section">
+            <h3 class="genre-title">Drama</h3>
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="book-card">
+                        <img src="logos/catch22.jpg" alt="Catch 22" class="book-image">
+                        <h4 class="book-title" data-bs-toggle="collapse" data-bs-target="#plot16">Catch 22</h4>
+                        <p>by Joseph Heller</p>
+                        <p class="pages-info">Total Pages: 453</p>
+                        <div class="rating-display" id="ratingDisplay16"></div>
+                        <div id="plot16" class="collapse" data-bs-parent="#bookAccordion">
+                            <p>A satirical novel about the absurdity of war and military bureaucracy.</p>
+                        </div>
+                        <div class="reading-progress" id="progressSection16" style="display: none;">
+                            <p>Pages Read: <span id="pagesRead16">0</span> / 453</p>
+                            <div class="progress">
+                                <div class="progress-bar" id="progressBar16" role="progressbar" style="width: 0%;" 
+                                     aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
+                            </div>
+                            <button class="update-btn" onclick="updatePages(16, 453)">Update Pages</button>
+                        </div>
+                        <div class="button-container">
+                            <button class="btn btn-primary" onclick="BookManager.addToReadingList(this, 16, 453)">Add to Reading List</button>
+                            <button class="toread-btn" onclick="addToReadlist(this)">Add to Readlist</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4 mb-4">
+                    <div class="book-card">
+                        <img src="logos/ove.jpg" alt="A Man Called Ove" class="book-image">
+                        <h4 class="book-title" data-bs-toggle="collapse" data-bs-target="#plot17">A Man Called Ove</h4>
+                        <p>by Fredrik Backman</p>
+                        <p class="pages-info">Total Pages: 337</p>
+                        <div class="rating-display" id="ratingDisplay17"></div>
+                        <div id="plot17" class="collapse" data-bs-parent="#bookAccordion">
+                            <p>A heartwarming tale about a grumpy yet loveable man who finds his solitary world turned on its head.</p>
+                        </div>
+                        <div class="reading-progress" id="progressSection17" style="display: none;">
+                            <p>Pages Read: <span id="pagesRead17">0</span> / 337</p>
+                            <div class="progress">
+                                <div class="progress-bar" id="progressBar17" role="progressbar" style="width: 0%;" 
+                                     aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
+                            </div>
+                            <button class="update-btn" onclick="updatePages(17, 337)">Update Pages</button>
+                        </div>
+                        <div class="button-container">
+                            <button class="btn btn-primary" onclick="BookManager.addToReadingList(this, 17, 337)">Add to Reading List</button>
+                            <button class="toread-btn" onclick="addToReadlist(this)">Add to Readlist</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4 mb-4">
+                    <div class="book-card">
+                        <img src="logos/streetcar.jpg" alt="A Streetcar Named Desire" class="book-image">
+                        <h4 class="book-title" data-bs-toggle="collapse" data-bs-target="#plot18">A Streetcar Named Desire</h4>
+                        <p>by Tennessee Williams</p>
+                        <p class="pages-info">Total Pages: 192</p>
+                        <div class="rating-display" id="ratingDisplay18"></div>
+                        <div id="plot18" class="collapse" data-bs-parent="#bookAccordion">
+                            <p>A dramatic exploration of the clash between old Southern gentility and modern urban life.</p>
+                        </div>
+                        <div class="reading-progress" id="progressSection18" style="display: none;">
+                            <p>Pages Read: <span id="pagesRead18">0</span> / 192</p>
+                            <div class="progress">
+                                <div class="progress-bar" id="progressBar18" role="progressbar" style="width: 0%;" 
+                                     aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
+                            </div>
+                            <button class="update-btn" onclick="updatePages(18, 192)">Update Pages</button>
+                        </div>
+                        <div class="button-container">
+                            <button class="btn btn-primary" onclick="BookManager.addToReadingList(this, 18, 192)">Add to Reading List</button>
+                            <button class="toread-btn" onclick="addToReadlist(this)">Add to Readlist</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="bookProgress.js"></script>
+
+</body>
+</html>
